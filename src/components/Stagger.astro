@@ -1,0 +1,53 @@
+---
+import Reveal from "astro-reveal/Reveal.astro";
+import CodeBlock from "./CodeBlock.astro";
+
+const items = [
+  { label: "First", index: 0 },
+  { label: "Second", index: 1 },
+  { label: "Third", index: 2 },
+  { label: "Fourth", index: 3 },
+  { label: "Fifth", index: 4 },
+  { label: "Sixth", index: 5 },
+];
+---
+
+<section class="py-section px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <Reveal animation="up" as="div" class="mb-16">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Stagger</p>
+      <h2 class="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
+        Cascade with <code>index</code>.
+      </h2>
+      <p class="mt-4 text-zinc-400 max-w-lg">
+        Pass an <code>index</code> prop (0, 1, 2…) and each element enters with a staggered delay. Perfect for grids and lists.
+      </p>
+    </Reveal>
+
+    <!-- Live stagger grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-16">
+      {items.map(({ label, index }) => (
+        <Reveal animation="scale" index={index} as="div">
+          <div class="bg-surface border border-zinc-800 rounded-xl p-6 flex items-center justify-between group hover:border-zinc-600 transition-colors duration-200">
+            <span class="font-display font-bold text-white">{label}</span>
+            <span class="text-xs font-mono text-zinc-600 group-hover:text-accent transition-colors duration-200">index={index}</span>
+          </div>
+        </Reveal>
+      ))}
+    </div>
+
+    <!-- Snippet -->
+    <Reveal animation="up" as="div">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">How it's written</p>
+      <CodeBlock code={`import Reveal from "astro-reveal/Reveal.astro";
+
+{items.map((item, i) => (
+  <Reveal animation="up" index={i}>
+    <Card {...item} />
+  </Reveal>
+))}`} />
+    </Reveal>
+
+  </div>
+</section>

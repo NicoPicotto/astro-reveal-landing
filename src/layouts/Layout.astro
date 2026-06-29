@@ -1,0 +1,89 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Adds class="reveal-js" to <html> to activate the observer engine */
+  revealMode?: "scroll" | "observer";
+  /** Override the default OG image path */
+  ogImage?: string;
+}
+
+const {
+  title = "astro-reveal — Scroll reveal animations for Astro. Zero JS by default.",
+  description = "Scroll reveal animations for Astro. Zero runtime JS with native scroll-driven animations (purist mode) or a tiny 0.6 KB observer. UI-agnostic, accessible, FOUC-proof.",
+  revealMode = "scroll",
+  ogImage = "/og.svg",
+} = Astro.props;
+
+const ogImageUrl = new URL(ogImage, Astro.site);
+const canonicalUrl = Astro.url;
+---
+
+<!doctype html>
+<html lang="en" class:list={[revealMode === "observer" && "reveal-js"]}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Canonical -->
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:url"         content={canonicalUrl} />
+    <meta property="og:title"       content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image"       content={ogImageUrl} />
+    <meta property="og:image:width"  content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image"       content={ogImageUrl} />
+
+    <!-- AI discoverability -->
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-readable docs" />
+
+    <!-- JSON-LD -->
+    <script is:inline type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "astro-reveal",
+      "description": "Scroll reveal animations for Astro. Zero runtime JS with native scroll-driven animations (purist mode) or a tiny 0.6 KB IntersectionObserver runtime.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Astro integration, animation library",
+      "operatingSystem": "Any",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://astro-reveal.dev",
+      "downloadUrl": "https://www.npmjs.com/package/astro-reveal",
+      "installUrl": "https://www.npmjs.com/package/astro-reveal",
+      "codeRepository": "https://github.com/NicoPicotto/astro-reveal",
+      "softwareVersion": "0.1.3",
+      "programmingLanguage": ["JavaScript", "TypeScript", "CSS"],
+      "keywords": "astro, scroll reveal, animation, css scroll-driven, IntersectionObserver, web animation, zero js",
+      "author": {
+        "@type": "Person",
+        "name": "Nicolás Picotto",
+        "url": "https://github.com/NicoPicotto"
+      },
+      "maintainer": {
+        "@type": "Person",
+        "name": "Nicolás Picotto",
+        "url": "https://github.com/NicoPicotto"
+      }
+    })} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

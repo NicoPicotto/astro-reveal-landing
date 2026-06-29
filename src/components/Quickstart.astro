@@ -1,0 +1,104 @@
+---
+import Reveal from "astro-reveal/Reveal.astro";
+import CodeBlock from "./CodeBlock.astro";
+
+const steps = [
+  {
+    num: "01",
+    title: "Install & configure",
+    description: "Add astro-reveal to your project and register the integration.",
+    snippets: [
+      {
+        label: "Terminal",
+        code: `npm install astro-reveal`,
+      },
+      {
+        label: "astro.config.ts",
+        code: `import { defineConfig } from "astro/config";
+import reveal from "astro-reveal";
+
+export default defineConfig({
+  integrations: [reveal()], // default: purista (zero JS)
+});`,
+      },
+    ],
+  },
+  {
+    num: "02",
+    title: "Use the component",
+    description: "Wrap any content in <Reveal>. The animation prop controls direction.",
+    snippets: [
+      {
+        label: "MyPage.astro",
+        code: `---
+import Reveal from "astro-reveal/Reveal.astro";
+---
+
+<Reveal animation="up">
+  <h2>This enters from below.</h2>
+</Reveal>
+
+<Reveal animation="left" index={1}>
+  <p>This slides in from the right, staggered.</p>
+</Reveal>`,
+      },
+    ],
+  },
+  {
+    num: "03",
+    title: "Or use the raw attribute",
+    description: "No import needed. Works on any element, any framework's output.",
+    snippets: [
+      {
+        label: "Any HTML",
+        code: `<!-- On a plain HTML element -->
+<div data-reveal="fade">
+  <img src="photo.jpg" alt="..." />
+</div>
+
+<!-- Inside a React / Vue / Svelte component output -->
+<article data-reveal="scale">
+  <slot />
+</article>`,
+      },
+    ],
+  },
+];
+---
+
+<section id="quickstart" class="py-section px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <Reveal animation="up" as="div" class="mb-20">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Quickstart</p>
+      <h2 class="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
+        Up in three steps.
+      </h2>
+    </Reveal>
+
+    <div class="flex flex-col gap-20">
+      {steps.map(({ num, title, description, snippets }, i) => (
+        <Reveal animation="up" index={i} as="div">
+          <div class="grid lg:grid-cols-[200px_1fr] gap-8">
+            <!-- Step label -->
+            <div>
+              <span class="font-display font-bold text-6xl text-zinc-800 leading-none">{num}</span>
+              <h3 class="font-display font-bold text-xl text-white mt-2">{title}</h3>
+              <p class="text-sm text-zinc-400 mt-2 leading-relaxed">{description}</p>
+            </div>
+            <!-- Snippets -->
+            <div class="flex flex-col gap-4 min-w-0">
+              {snippets.map(({ label, code }) => (
+                <div class="min-w-0">
+                  <p class="text-xs text-zinc-600 uppercase tracking-widest mb-2">{label}</p>
+                  <CodeBlock code={code} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      ))}
+    </div>
+
+  </div>
+</section>

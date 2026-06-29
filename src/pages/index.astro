@@ -1,0 +1,28 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Why from "../components/Why.astro";
+import Gallery from "../components/Gallery.astro";
+import Stagger from "../components/Stagger.astro";
+import Quickstart from "../components/Quickstart.astro";
+import AiPrompt from "../components/AiPrompt.astro";
+import Modes from "../components/Modes.astro";
+import Customization from "../components/Customization.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Layout>
+  <Nav />
+  <main>
+    <Hero />
+    <Why />
+    <Gallery />
+    <Stagger />
+    <Quickstart />
+    <AiPrompt />
+    <Modes activeMode="scroll" />
+    <Customization />
+  </main>
+  <Footer />
+</Layout>

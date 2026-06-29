@@ -1,0 +1,91 @@
+---
+import Reveal from "astro-reveal/Reveal.astro";
+import CodeBlock from "./CodeBlock.astro";
+
+const animations = [
+  {
+    type: "up",
+    label: "up",
+    description: "Rises from below — the default. Great for cards, text blocks, and section entries.",
+    symbol: "↑",
+  },
+  {
+    type: "down",
+    label: "down",
+    description: "Falls from above. Useful for headers or elements that descend into view.",
+    symbol: "↓",
+  },
+  {
+    type: "left",
+    label: "left",
+    description: "Slides in from the right. Natural for timeline items and horizontal layouts.",
+    symbol: "←",
+  },
+  {
+    type: "right",
+    label: "right",
+    description: "Slides in from the left. Mirror of left — use for alternating rows.",
+    symbol: "→",
+  },
+  {
+    type: "fade",
+    label: "fade",
+    description: "Pure opacity. No movement. Best for overlays, images, and subtle reveals.",
+    symbol: "◌",
+  },
+  {
+    type: "scale",
+    label: "scale",
+    description: "Grows from slightly smaller. Dramatic on cards, buttons, and feature blocks.",
+    symbol: "⊞",
+  },
+  {
+    type: "blur",
+    label: "blur",
+    description: "Sharpens into focus. Unique and editorial — great for hero subtitles.",
+    symbol: "◉",
+  },
+] as const;
+---
+
+<section id="gallery" class="py-section px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <Reveal animation="up" as="div" class="mb-20">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Live gallery</p>
+      <h2 class="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
+        Seven animations.<br />
+        <span class="text-zinc-500">One attribute.</span>
+      </h2>
+      <p class="mt-4 text-zinc-400 max-w-lg">
+        Scroll through each block. In purist mode every animation scrubs with the scroll position — reverse as you go back up.
+      </p>
+    </Reveal>
+
+    <div class="flex flex-col gap-28">
+      {animations.map(({ type, label, description, symbol }) => (
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+
+          <!-- Live demo -->
+          <Reveal animation={type} as="div">
+            <div class="bg-surface border border-zinc-800 rounded-xl p-10 flex flex-col items-center justify-center gap-4 min-h-52 text-center">
+              <span class="text-5xl text-accent font-display font-bold leading-none">{symbol}</span>
+              <span class="font-display font-bold text-2xl text-white">{label}</span>
+              <p class="text-sm text-zinc-500 max-w-xs">{description}</p>
+            </div>
+          </Reveal>
+
+          <!-- Code snippet -->
+          <div class="flex flex-col gap-3">
+            <p class="text-xs text-zinc-600 uppercase tracking-widest">Attribute</p>
+            <CodeBlock code={`<div data-reveal="${type}">\n  <!-- your content -->\n</div>`} />
+            <p class="text-xs text-zinc-600 uppercase tracking-widest mt-2">Component</p>
+            <CodeBlock code={`<Reveal animation="${type}">\n  <!-- your content -->\n</Reveal>`} />
+          </div>
+
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>

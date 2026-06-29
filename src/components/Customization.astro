@@ -1,0 +1,72 @@
+---
+import Reveal from "astro-reveal/Reveal.astro";
+import CodeBlock from "./CodeBlock.astro";
+
+const cssVars = [
+  { name: "--reveal-distance", default: "2rem", description: "Travel distance for directional animations (up/down/left/right)" },
+  { name: "--reveal-scale", default: "0.9", description: "Starting scale for the scale animation" },
+  { name: "--reveal-blur", default: "8px", description: "Starting blur amount for the blur animation" },
+  { name: "--reveal-duration", default: "0.7s", description: "Animation duration (observer mode only)" },
+  { name: "--reveal-easing", default: "cubic-bezier(0.22,1,0.36,1)", description: "Easing function" },
+  { name: "--reveal-index", default: "0", description: "Stagger position — set via the index prop" },
+  { name: "--reveal-stagger", default: "80ms", description: "Stagger delay increment per index step" },
+];
+---
+
+<section class="py-section px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <Reveal animation="up" as="div" class="mb-16">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Customization</p>
+      <h2 class="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
+        Tune with CSS vars.
+      </h2>
+      <p class="mt-4 text-zinc-400 max-w-lg">
+        Override on <code>:root</code> for global changes, or inline on individual elements. No JS required.
+      </p>
+    </Reveal>
+
+    <!-- Vars table -->
+    <Reveal animation="up" as="div" class="mb-16">
+      <div class="border border-zinc-800 rounded-xl overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-800 bg-surface">
+              <th class="text-left px-6 py-3 font-display font-bold text-zinc-400 text-xs uppercase tracking-widest">Variable</th>
+              <th class="text-left px-6 py-3 font-display font-bold text-zinc-400 text-xs uppercase tracking-widest hidden sm:table-cell">Default</th>
+              <th class="text-left px-6 py-3 font-display font-bold text-zinc-400 text-xs uppercase tracking-widest">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cssVars.map(({ name, default: def, description }, i) => (
+              <tr class={`border-b border-zinc-800/50 hover:bg-zinc-900/50 transition-colors ${i === cssVars.length - 1 ? "border-none" : ""}`}>
+                <td class="px-6 py-4 font-mono text-accent text-xs whitespace-nowrap">{name}</td>
+                <td class="px-6 py-4 font-mono text-zinc-500 text-xs whitespace-nowrap hidden sm:table-cell">{def}</td>
+                <td class="px-6 py-4 text-zinc-400">{description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Reveal>
+
+    <!-- Usage snippet -->
+    <Reveal animation="up" as="div" class="mb-16">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Global override</p>
+      <CodeBlock code={`:root {
+  --reveal-distance: 3rem;   /* bigger travel */
+  --reveal-easing: ease-out; /* simpler curve */
+  --reveal-stagger: 100ms;   /* slower cascade */
+}`} />
+    </Reveal>
+
+    <!-- Live tweakable demo -->
+    <Reveal animation="up" as="div">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Inline override</p>
+      <CodeBlock code={`<div data-reveal="up" style="--reveal-distance: 4rem; --reveal-stagger: 120ms">
+  <!-- travels further, stagger is slower -->
+</div>`} />
+    </Reveal>
+
+  </div>
+</section>

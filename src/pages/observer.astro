@@ -1,0 +1,39 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import ObserverBanner from "../components/ObserverBanner.astro";
+import Hero from "../components/Hero.astro";
+import Why from "../components/Why.astro";
+import Gallery from "../components/Gallery.astro";
+import Stagger from "../components/Stagger.astro";
+import Quickstart from "../components/Quickstart.astro";
+import AiPrompt from "../components/AiPrompt.astro";
+import Modes from "../components/Modes.astro";
+import Customization from "../components/Customization.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Layout
+  revealMode="observer"
+  title="Observer mode — astro-reveal"
+  description="astro-reveal in observer mode: IntersectionObserver, plays once and stays. ~0.6 KB runtime, full browser support, no scroll scrubbing."
+>
+  <Nav />
+  <ObserverBanner />
+  <main>
+    <Hero mode="observer" />
+    <Why />
+    <Gallery />
+    <Stagger />
+    <Quickstart />
+    <AiPrompt />
+    <Modes activeMode="observer" />
+    <Customization />
+  </main>
+  <Footer />
+</Layout>
+
+<!-- Observer runtime: adds html.reveal-js and runs IntersectionObserver -->
+<script>
+  import "astro-reveal/observer";
+</script>

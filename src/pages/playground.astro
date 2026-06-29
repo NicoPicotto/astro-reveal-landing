@@ -1,0 +1,510 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+---
+
+<Layout
+  title="Playground — astro-reveal"
+  description="Try astro-reveal animations live. Adjust distance, scale, blur, duration and stagger — see the result instantly and copy the generated snippet."
+>
+  <Nav />
+
+  <main class="pt-14">
+
+    <!-- Header -->
+    <section class="py-20 px-6 border-b border-zinc-800">
+      <div class="max-w-6xl mx-auto">
+        <a href="/" class="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-400 transition-colors duration-150 mb-8">
+          ← Back to site
+        </a>
+        <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Playground</p>
+        <h1 class="font-display font-bold text-5xl sm:text-6xl text-white leading-tight">
+          Try it live.
+        </h1>
+        <p class="mt-4 text-zinc-400 max-w-lg text-lg">
+          Pick an animation, adjust the CSS variables, hit Replay — then copy the generated snippet.
+        </p>
+      </div>
+    </section>
+
+    <!-- Playground -->
+    <section class="py-16 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid lg:grid-cols-[300px_1fr] gap-10 items-start">
+
+          <!-- ── Controls ─────────────────────────────────────── -->
+          <div class="lg:sticky lg:top-20 flex flex-col gap-8">
+
+            <!-- Animation type -->
+            <div>
+              <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Animation</p>
+              <div class="flex flex-wrap gap-2">
+                {['up','down','left','right','fade','scale','blur'].map(anim => (
+                  <button
+                    data-anim-btn={anim}
+                    class="px-3 py-1.5 rounded text-sm font-mono border border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white transition-all duration-150"
+                  >
+                    {anim}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <!-- Sliders -->
+            <div class="flex flex-col gap-6">
+
+              <div class="slider-group" data-relevant-for="up down left right">
+                <div class="flex justify-between items-baseline mb-2">
+                  <label for="sl-distance" class="text-xs font-mono text-zinc-400">--reveal-distance</label>
+                  <span data-slider-value="distance" class="text-xs text-accent font-mono tabular-nums w-12 text-right">1.5rem</span>
+                </div>
+                <input id="sl-distance" type="range" data-slider="distance"
+                  min="0.5" max="6" step="0.1" value="1.5"
+                  class="pg-slider w-full"
+                  style="--pct: 18.5%"
+                />
+                <p class="text-xs text-zinc-700 mt-1.5">up · down · left · right</p>
+              </div>
+
+              <div class="slider-group" data-relevant-for="scale">
+                <div class="flex justify-between items-baseline mb-2">
+                  <label for="sl-scale" class="text-xs font-mono text-zinc-400">--reveal-scale</label>
+                  <span data-slider-value="scale" class="text-xs text-accent font-mono tabular-nums w-12 text-right">0.94</span>
+                </div>
+                <input id="sl-scale" type="range" data-slider="scale"
+                  min="0.70" max="0.99" step="0.01" value="0.94"
+                  class="pg-slider w-full"
+                  style="--pct: 82.8%"
+                />
+                <p class="text-xs text-zinc-700 mt-1.5">scale</p>
+              </div>
+
+              <div class="slider-group" data-relevant-for="blur">
+                <div class="flex justify-between items-baseline mb-2">
+                  <label for="sl-blur" class="text-xs font-mono text-zinc-400">--reveal-blur</label>
+                  <span data-slider-value="blur" class="text-xs text-accent font-mono tabular-nums w-12 text-right">8px</span>
+                </div>
+                <input id="sl-blur" type="range" data-slider="blur"
+                  min="0" max="20" step="1" value="8"
+                  class="pg-slider w-full"
+                  style="--pct: 40%"
+                />
+                <p class="text-xs text-zinc-700 mt-1.5">blur</p>
+              </div>
+
+              <div class="slider-group">
+                <div class="flex justify-between items-baseline mb-2">
+                  <label for="sl-duration" class="text-xs font-mono text-zinc-400">--reveal-duration</label>
+                  <span data-slider-value="duration" class="text-xs text-accent font-mono tabular-nums w-14 text-right">700ms</span>
+                </div>
+                <input id="sl-duration" type="range" data-slider="duration"
+                  min="100" max="2000" step="50" value="700"
+                  class="pg-slider w-full"
+                  style="--pct: 31.6%"
+                />
+              </div>
+
+              <div class="slider-group">
+                <div class="flex justify-between items-baseline mb-2">
+                  <label for="sl-stagger" class="text-xs font-mono text-zinc-400">--reveal-stagger</label>
+                  <span data-slider-value="stagger" class="text-xs text-accent font-mono tabular-nums w-12 text-right">90ms</span>
+                </div>
+                <input id="sl-stagger" type="range" data-slider="stagger"
+                  min="0" max="200" step="10" value="90"
+                  class="pg-slider w-full"
+                  style="--pct: 45%"
+                />
+                <p class="text-xs text-zinc-700 mt-1.5">cascade delay per card</p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ── Preview + Snippet ──────────────────────────────── -->
+          <div class="flex flex-col gap-8">
+
+            <!-- Preview -->
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-xs text-zinc-600 uppercase tracking-widest">Preview</p>
+                <button
+                  id="replay-btn"
+                  aria-label="Replay animation"
+                  class="flex items-center gap-2 text-xs text-zinc-400 border border-zinc-700 rounded-lg px-3 py-1.5 hover:border-zinc-500 hover:text-white transition-all duration-150 select-none"
+                >
+                  <span aria-hidden="true" class="inline-block">↺</span> Replay
+                </button>
+              </div>
+
+              <div id="playground-preview" class="playground-preview grid sm:grid-cols-3 gap-4">
+                <!-- Card 1 -->
+                <div data-reveal="up" style="--reveal-index: 0" class="pg-card bg-surface border border-zinc-800 rounded-xl p-6 flex flex-col gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
+                    <span class="text-accent text-xs font-mono font-bold">01</span>
+                  </div>
+                  <div class="h-2.5 bg-zinc-700 rounded-full w-3/4"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-full"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-5/6"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-2/3"></div>
+                </div>
+                <!-- Card 2 -->
+                <div data-reveal="up" style="--reveal-index: 1" class="pg-card bg-surface border border-zinc-800 rounded-xl p-6 flex flex-col gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
+                    <span class="text-accent text-xs font-mono font-bold">02</span>
+                  </div>
+                  <div class="h-2.5 bg-zinc-700 rounded-full w-2/3"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-full"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-4/5"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-3/4"></div>
+                </div>
+                <!-- Card 3 -->
+                <div data-reveal="up" style="--reveal-index: 2" class="pg-card bg-surface border border-zinc-800 rounded-xl p-6 flex flex-col gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
+                    <span class="text-accent text-xs font-mono font-bold">03</span>
+                  </div>
+                  <div class="h-2.5 bg-zinc-700 rounded-full w-4/5"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-full"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-3/4"></div>
+                  <div class="h-2 bg-zinc-800 rounded-full w-5/6"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Snippet output -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-xs text-zinc-600 uppercase tracking-widest">Generated snippet</p>
+                <!-- Syntax toggle -->
+                <div class="flex border border-zinc-800 rounded-lg overflow-hidden text-xs font-mono">
+                  <button data-syntax-btn="attr"
+                    class="px-3 py-1.5 bg-zinc-900 text-white transition-colors duration-100">
+                    data-reveal
+                  </button>
+                  <button data-syntax-btn="component"
+                    class="px-3 py-1.5 text-zinc-500 hover:text-zinc-300 transition-colors duration-100">
+                    &lt;Reveal&gt;
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative group">
+                <pre
+                  id="playground-pre"
+                  class="bg-surface border border-zinc-800 rounded-xl p-5 overflow-x-auto text-sm font-mono text-zinc-300 leading-relaxed min-h-24"
+                ><code id="playground-snippet"></code></pre>
+                <button
+                  id="copy-snippet-btn"
+                  class="absolute top-3 right-3 text-xs text-zinc-500 border border-zinc-700 rounded px-2 py-1 opacity-0 group-hover:opacity-100 hover:text-white hover:border-zinc-500 transition-all duration-150"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</Layout>
+
+<!-- ─── Playground styles ──────────────────────────────────────────────── -->
+<style is:global>
+  /*
+   * Override the purist scroll-driven engine inside the playground.
+   * Unlayered CSS always wins over @layer astro-reveal, so no !important needed.
+   */
+  .playground-preview [data-reveal] {
+    opacity: 0;
+    animation: none;            /* resets all sub-properties, incl. animation-timeline */
+    animation-timeline: auto;   /* explicit: back to regular time-based */
+  }
+
+  /* Playing state: use the existing reveal-* keyframes from astro-reveal's CSS */
+  @media (prefers-reduced-motion: no-preference) {
+    .playground-preview [data-reveal].pg-playing {
+      animation-fill-mode: both;
+      animation-duration: var(--reveal-duration, 700ms);
+      animation-timing-function: var(--reveal-easing, cubic-bezier(0.16, 1, 0.3, 1));
+      animation-delay: calc(var(--reveal-index, 0) * var(--reveal-stagger, 90ms));
+    }
+
+    .playground-preview [data-reveal="up"].pg-playing    { animation-name: reveal-up; }
+    .playground-preview [data-reveal="down"].pg-playing  { animation-name: reveal-down; }
+    .playground-preview [data-reveal="left"].pg-playing  { animation-name: reveal-left; }
+    .playground-preview [data-reveal="right"].pg-playing { animation-name: reveal-right; }
+    .playground-preview [data-reveal="fade"].pg-playing  { animation-name: reveal-fade; }
+    .playground-preview [data-reveal="scale"].pg-playing { animation-name: reveal-scale; }
+    .playground-preview [data-reveal="blur"].pg-playing  { animation-name: reveal-blur; }
+  }
+
+  /* Reduced-motion: skip animation, show cards immediately */
+  @media (prefers-reduced-motion: reduce) {
+    .playground-preview [data-reveal] {
+      opacity: 1;
+    }
+    #replay-btn { display: none; }
+  }
+
+  /* ── Range slider ──────────────────────────────── */
+  .pg-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+    background: linear-gradient(
+      to right,
+      #b9ff57 var(--pct, 0%),
+      #3f3f46 var(--pct, 0%)
+    );
+  }
+
+  .pg-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #b9ff57;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .pg-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.25);
+  }
+
+  .pg-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: #b9ff57;
+    cursor: pointer;
+  }
+
+  /* ── Active animation button ──────────────────── */
+  [data-anim-btn].pg-active {
+    border-color: #b9ff57;
+    color: #b9ff57;
+    background-color: rgb(185 255 87 / 0.08);
+  }
+
+  /* ── Active syntax toggle ─────────────────────── */
+  [data-syntax-btn].pg-syn-active {
+    background-color: #27272a;
+    color: #ffffff;
+  }
+</style>
+
+<!-- ─── Playground script ──────────────────────────────────────────────── -->
+<script>
+  // ─── Defaults (match astro-reveal's CSS) ─────────────────────────
+  const DEFAULTS = {
+    distance: 1.5,  // rem
+    scale:    0.94,
+    blur:     8,    // px
+    duration: 700,  // ms
+    stagger:  90,   // ms
+  } as const;
+
+  type SliderKey = keyof typeof DEFAULTS;
+
+  const state = {
+    animation: 'up',
+    syntax: 'attr' as 'attr' | 'component',
+    ...structuredClone(DEFAULTS) as typeof DEFAULTS & Record<string, number>,
+  };
+
+  // ─── DOM refs ────────────────────────────────────────────────────
+  const preview     = document.getElementById('playground-preview')!;
+  const snippetEl   = document.getElementById('playground-snippet')!;
+  const copyBtn     = document.getElementById('copy-snippet-btn')!;
+  const replayBtn   = document.getElementById('replay-btn')!;
+  const animBtns    = document.querySelectorAll<HTMLButtonElement>('[data-anim-btn]');
+  const sliders     = document.querySelectorAll<HTMLInputElement>('[data-slider]');
+  const syntaxBtns  = document.querySelectorAll<HTMLButtonElement>('[data-syntax-btn]');
+
+  // ─── Helpers ─────────────────────────────────────────────────────
+  function sliderPct(slider: HTMLInputElement): string {
+    const min = parseFloat(slider.min);
+    const max = parseFloat(slider.max);
+    const val = parseFloat(slider.value);
+    return `${((val - min) / (max - min)) * 100}%`;
+  }
+
+  function displayValue(key: SliderKey, val: number): string {
+    if (key === 'distance') return `${val}rem`;
+    if (key === 'blur')     return `${val}px`;
+    if (key === 'duration') return `${val}ms`;
+    if (key === 'stagger')  return `${val}ms`;
+    return String(val); // scale
+  }
+
+  function cssValue(key: SliderKey, val: number): string {
+    if (key === 'distance') return `${val}rem`;
+    if (key === 'blur')     return `${val}px`;
+    if (key === 'duration') return `${val}ms`;
+    if (key === 'stagger')  return `${val}ms`;
+    return String(val);
+  }
+
+  // ─── Apply CSS vars directly on each card ────────────────────────
+  // astro-reveal sets defaults on [data-reveal] itself (not inherited),
+  // so we must setProperty on each element — not on the parent container.
+  // --reveal-index is intentionally skipped: it's already per-card in HTML.
+  function applyVars() {
+    preview.querySelectorAll<HTMLElement>('[data-reveal]').forEach(el => {
+      el.style.setProperty('--reveal-distance', `${state.distance}rem`);
+      el.style.setProperty('--reveal-scale',    String(state.scale));
+      el.style.setProperty('--reveal-blur',     `${state.blur}px`);
+      el.style.setProperty('--reveal-duration', `${state.duration}ms`);
+      el.style.setProperty('--reveal-stagger',  `${state.stagger}ms`);
+    });
+  }
+
+  // ─── Update data-reveal on preview cards ─────────────────────────
+  function applyAnimation() {
+    preview.querySelectorAll('[data-reveal]').forEach(el => {
+      el.setAttribute('data-reveal', state.animation);
+    });
+  }
+
+  // ─── Re-trigger: remove class → reflow → re-add ──────────────────
+  function replay() {
+    const items = preview.querySelectorAll<HTMLElement>('[data-reveal]');
+    items.forEach(el => {
+      el.classList.remove('pg-playing');
+      void el.offsetWidth; // force reflow
+      el.classList.add('pg-playing');
+    });
+  }
+
+  // ─── Snippet builders ─────────────────────────────────────────────
+  const directional = new Set(['up', 'down', 'left', 'right']);
+
+  function buildAttrSnippet(): string {
+    const anim = state.animation;
+    const vars: string[] = [];
+
+    if (directional.has(anim) && state.distance !== DEFAULTS.distance)
+      vars.push(`--reveal-distance: ${state.distance}rem`);
+    if (anim === 'scale' && state.scale !== DEFAULTS.scale)
+      vars.push(`--reveal-scale: ${state.scale}`);
+    if (anim === 'blur' && state.blur !== DEFAULTS.blur)
+      vars.push(`--reveal-blur: ${state.blur}px`);
+    if (state.duration !== DEFAULTS.duration)
+      vars.push(`--reveal-duration: ${state.duration}ms`);
+    if (state.stagger !== DEFAULTS.stagger)
+      vars.push(`--reveal-stagger: ${state.stagger}ms`);
+
+    const styleAttr = vars.length
+      ? `\n  style="${vars.join('; ')}"`
+      : '';
+
+    return `<div data-reveal="${anim}"${styleAttr}>\n  <!-- your content -->\n</div>`;
+  }
+
+  function buildComponentSnippet(): string {
+    const anim = state.animation;
+    const props: string[] = [`animation="${anim}"`];
+
+    // <Reveal> has distance and duration props; scale/blur need inline style
+    const inlineVars: string[] = [];
+
+    if (directional.has(anim) && state.distance !== DEFAULTS.distance)
+      props.push(`distance="${state.distance}rem"`);
+    if (state.duration !== DEFAULTS.duration)
+      props.push(`duration="${state.duration}ms"`);
+    if (state.stagger !== DEFAULTS.stagger)
+      inlineVars.push(`--reveal-stagger: ${state.stagger}ms`);
+    if (anim === 'scale' && state.scale !== DEFAULTS.scale)
+      inlineVars.push(`--reveal-scale: ${state.scale}`);
+    if (anim === 'blur' && state.blur !== DEFAULTS.blur)
+      inlineVars.push(`--reveal-blur: ${state.blur}px`);
+
+    const propsStr = props.join('\n  ');
+    const styleStr = inlineVars.length
+      ? `\n  style="${inlineVars.join('; ')}"`
+      : '';
+
+    return `<Reveal\n  ${propsStr}${styleStr}\n>\n  <!-- your content -->\n</Reveal>`;
+  }
+
+  function buildSnippet(): string {
+    return state.syntax === 'component'
+      ? buildComponentSnippet()
+      : buildAttrSnippet();
+  }
+
+  function updateSnippet() {
+    snippetEl.textContent = buildSnippet();
+  }
+
+  // ─── Wire: animation type buttons ────────────────────────────────
+  animBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.animation = btn.dataset.animBtn!;
+      animBtns.forEach(b => b.classList.remove('pg-active'));
+      btn.classList.add('pg-active');
+      applyAnimation();
+      replay();
+      updateSnippet();
+    });
+  });
+
+  // ─── Wire: sliders ───────────────────────────────────────────────
+  sliders.forEach(slider => {
+    const key = slider.dataset.slider as SliderKey;
+
+    slider.addEventListener('input', () => {
+      state[key] = parseFloat(slider.value);
+      // Update display value
+      const display = document.querySelector(`[data-slider-value="${key}"]`);
+      if (display) display.textContent = displayValue(key, state[key]);
+      // Update track fill
+      slider.style.setProperty('--pct', sliderPct(slider));
+      // Apply vars now (so Replay uses the current values)
+      applyVars();
+      updateSnippet();
+    });
+
+    // Replay only when the user releases (avoids jarring mid-drag replays)
+    slider.addEventListener('change', () => {
+      replay();
+    });
+  });
+
+  // ─── Wire: replay button ─────────────────────────────────────────
+  replayBtn.addEventListener('click', replay);
+
+  // ─── Wire: syntax toggle ─────────────────────────────────────────
+  syntaxBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.syntax = btn.dataset.syntaxBtn as 'attr' | 'component';
+      syntaxBtns.forEach(b => b.classList.remove('pg-syn-active'));
+      btn.classList.add('pg-syn-active');
+      updateSnippet();
+    });
+  });
+
+  // ─── Wire: copy button ───────────────────────────────────────────
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(buildSnippet()).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+    });
+  });
+
+  // ─── Init ────────────────────────────────────────────────────────
+  animBtns[0]?.classList.add('pg-active');          // "up" active
+  syntaxBtns[0]?.classList.add('pg-syn-active');    // "data-reveal" active
+  applyVars();
+  applyAnimation();
+  updateSnippet();
+
+  // Auto-play on load (brief delay for layout to settle)
+  requestAnimationFrame(() => requestAnimationFrame(replay));
+</script>

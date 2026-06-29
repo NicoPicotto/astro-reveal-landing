@@ -1,0 +1,70 @@
+---
+import Reveal from "astro-reveal/Reveal.astro";
+
+const cards = [
+   {
+      icon: "◎",
+      title: "Zero runtime JS",
+      body: "Purist mode uses native CSS scroll-driven animations. No IntersectionObserver, no bundle, no hydration. The browser does all the work.",
+      tag: "scroll-driven",
+   },
+   {
+      icon: "⬡",
+      title: "UI-agnostic",
+      body: "Drop <Reveal> around any element, or use data-reveal on raw HTML. Works with React, Vue, Svelte, Solid, or no framework at all.",
+      tag: "any framework",
+   },
+   {
+      icon: "◻",
+      title: "Accessible by design",
+      body: "prefers-reduced-motion is respected at the CSS level — users who opt out of motion see static content with no layout shift.",
+      tag: "a11y built-in",
+   },
+];
+---
+
+<section class='py-section px-6'>
+   <div class='max-w-6xl mx-auto'>
+      <Reveal animation='up' as='div' class='mb-16'>
+         <p class='text-xs text-zinc-600 uppercase tracking-widest mb-3'>
+            Why astro-reveal
+         </p>
+         <h2
+            class='font-display font-bold text-4xl sm:text-5xl text-white leading-tight'
+         >
+            The animation is the pitch.<br />
+            <span class='text-zinc-500'
+               >Everything else stays out of the way.</span
+            >
+         </h2>
+      </Reveal>
+
+      <div
+         class='grid sm:grid-cols-3 border border-zinc-800 rounded-xl divide-y divide-zinc-800 sm:divide-y-0 sm:divide-x'
+      >
+         {
+            cards.map((card, i) => (
+               <Reveal
+                  animation='scale'
+                  index={i}
+                  as='div'
+                  class='bg-zinc-950 p-8 flex flex-col gap-4 first:rounded-t-xl sm:first:rounded-t-none sm:first:rounded-l-xl last:rounded-b-xl sm:last:rounded-b-none sm:last:rounded-r-xl'
+               >
+                  <div class='flex items-center justify-between'>
+                     <span class='text-2xl text-accent'>{card.icon}</span>
+                     <span class='text-xs text-zinc-600 border border-zinc-800 rounded-full px-2.5 py-0.5 font-mono'>
+                        {card.tag}
+                     </span>
+                  </div>
+                  <h3 class='font-display font-bold text-xl text-white'>
+                     {card.title}
+                  </h3>
+                  <p class='text-zinc-400 text-sm leading-relaxed'>
+                     {card.body}
+                  </p>
+               </Reveal>
+            ))
+         }
+      </div>
+   </div>
+</section>

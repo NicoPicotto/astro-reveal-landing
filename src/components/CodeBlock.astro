@@ -1,0 +1,20 @@
+---
+interface Props {
+  code: string;
+  lang?: string;
+}
+
+const { code, lang = "astro" } = Astro.props;
+const escaped = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+---
+
+<div class="relative group min-w-0">
+  <pre class="bg-surface border border-zinc-800 rounded-lg p-4 overflow-x-auto text-sm font-mono text-zinc-300 leading-relaxed"><code set:html={escaped} /></pre>
+  <button
+    class="copy-btn absolute top-3 right-3 text-xs text-zinc-500 border border-zinc-700 rounded px-2 py-1 opacity-0 group-hover:opacity-100 hover:text-white hover:border-zinc-500 transition-all duration-150"
+    data-code={code}
+    onclick="navigator.clipboard.writeText(this.dataset.code).then(()=>{this.textContent='Copied!';setTimeout(()=>{this.textContent='Copy'},1500)})"
+  >
+    Copy
+  </button>
+</div>

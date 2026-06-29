@@ -1,0 +1,90 @@
+---
+import Reveal from "astro-reveal/Reveal.astro";
+
+const prompt = `Integrate the astro-reveal library into this Astro project.
+
+What it is: scroll reveal animations for Astro. Two engines, one API. The default
+("scroll") uses native CSS scroll-driven animations and ships NO JavaScript to the
+client. The "observer" mode uses IntersectionObserver (~0.6KB), plays once and stays;
+"auto" uses native where supported and falls back to observer where it isn't.
+
+Steps:
+1. Install the package: \`npm install astro-reveal\`
+2. Add the integration in astro.config (mode "scroll" is the default):
+     import reveal from "astro-reveal";
+     export default defineConfig({ integrations: [reveal()] });
+   No need to import any CSS manually; the integration injects it for you.
+3. Animate elements in either of two equivalent ways:
+   - Component: import Reveal from "astro-reveal/Reveal.astro";
+       <Reveal animation="up">…</Reveal>
+       Props: animation ("up"|"down"|"left"|"right"|"fade"|"scale"|"blur"),
+       distance, index (for stagger), duration, as (tag to render).
+   - Raw attribute (works on any HTML, whether it comes from React/Vue/Svelte or plain):
+       <div data-reveal="fade">…</div>
+
+Rules and best practices:
+- Animate sections/blocks (hero, cards, features), NOT every paragraph of dense text.
+- The animation name is the direction the element TRAVELS as it appears:
+  "up" starts below and rises into place.
+- For staggering a list, pass an incrementing index:
+  items.map((x, i) => <Reveal index={i}>…</Reveal>).
+- Fine-tune per element with CSS vars in style: --reveal-distance, --reveal-scale,
+  --reveal-blur, --reveal-duration, --reveal-easing, --reveal-index, --reveal-stagger.
+- The "scroll" mode is scrubbed: the animation reverses as you scroll back up. If you
+  want "appear once and stay", use reveal({ mode: "observer" }).
+- Accessibility (prefers-reduced-motion) is already handled by the library.
+- CSS vars must be set on the SAME element that has data-reveal (or via the matching
+  <Reveal> prop) — not on a parent/wrapper. astro-reveal declares its defaults directly
+  on every [data-reveal] element, so a value set on an ancestor is shadowed by the
+  element's own value and has no effect.
+
+Do not re-implement animations by hand: use the package's API.`;
+---
+
+<section class="py-section px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <Reveal animation="up" as="div" class="mb-12">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">AI prompt</p>
+      <h2 class="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
+        Works with your AI, too.
+      </h2>
+      <p class="mt-4 text-zinc-400 max-w-lg">
+        Paste this into Cursor, Claude, ChatGPT, or any coding assistant. It covers the full API, the gotchas, and the best practices — so your AI doesn't have to guess.
+      </p>
+    </Reveal>
+
+    <Reveal animation="up" as="div">
+      <div class="border border-zinc-800 rounded-2xl overflow-hidden bg-surface">
+
+        <!-- Card header -->
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800">
+          <div class="flex items-center gap-2.5">
+            <span class="text-accent text-xs">✦</span>
+            <span class="text-xs font-mono text-zinc-400">astro-reveal integration prompt</span>
+          </div>
+          <button
+            class="flex items-center gap-2 text-xs font-display font-bold bg-accent text-zinc-950 px-3 py-1.5 rounded-lg hover:bg-white transition-colors duration-150 select-none"
+            onclick={`
+              const t = document.getElementById('ai-prompt-text');
+              navigator.clipboard.writeText(t.textContent.trim()).then(() => {
+                this.textContent = 'Copied!';
+                setTimeout(() => { this.innerHTML = 'Copy prompt'; }, 1500);
+              });
+            `}
+          >
+            Copy prompt
+          </button>
+        </div>
+
+        <!-- Prompt text -->
+        <pre
+          id="ai-prompt-text"
+          class="p-5 overflow-y-auto max-h-80 text-xs font-mono text-zinc-400 leading-relaxed whitespace-pre-wrap"
+        >{prompt}</pre>
+
+      </div>
+    </Reveal>
+
+  </div>
+</section>

@@ -1,0 +1,97 @@
+---
+interface Props {
+  mode?: "scroll" | "observer";
+}
+const { mode = "scroll" } = Astro.props;
+const installCmd = "npm install astro-reveal";
+
+const subtitle = mode === "observer"
+  ? "IntersectionObserver mode. Plays once and stays. ~0.6 KB runtime, full browser support."
+  : "Zero JS by default. Native scroll-driven animations — no runtime, no bundle, just CSS.";
+
+const scrollHint = mode === "observer"
+  ? "Scroll to see it live — animations play once and stay"
+  : "Scroll to see it live — and back up to reverse";
+---
+
+<section class="min-h-screen flex flex-col justify-center pt-14 px-6" style="--reveal-range-start: 0%; --reveal-range-end: 25%;">
+  <div class="max-w-6xl mx-auto w-full py-28">
+
+    <!-- Badge -->
+    <div data-reveal="fade">
+      {mode === "scroll" ? (
+        <a
+          href="https://www.npmjs.com/package/astro-reveal"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 border border-zinc-700 rounded-full px-3 py-1 text-xs text-zinc-400 hover:border-accent hover:text-accent transition-colors duration-200 mb-8"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
+          v0.1.3 on npm
+        </a>
+      ) : (
+        <span class="inline-flex items-center gap-2 border border-zinc-700 rounded-full px-3 py-1 text-xs text-zinc-400 mb-8">
+          <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+          Observer mode · IntersectionObserver
+        </span>
+      )}
+    </div>
+
+    <!-- Headline -->
+    <div data-reveal="up">
+      <h1 class="font-display font-bold text-6xl sm:text-7xl lg:text-8xl xl:text-9xl leading-none tracking-tight text-white mb-6">
+        Scroll reveal<br />
+        <span class="text-accent">for Astro.</span>
+      </h1>
+    </div>
+
+    <!-- Sub -->
+    <div data-reveal="up">
+      <p class="text-xl sm:text-2xl text-zinc-400 max-w-xl leading-relaxed mb-12">
+        {subtitle}
+      </p>
+    </div>
+
+    <!-- Install + CTAs -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4" data-reveal="up">
+      <!-- Install command -->
+      <div class="flex items-center gap-3 bg-surface border border-zinc-700 rounded-lg px-4 py-3 font-mono text-sm text-zinc-300">
+        <span class="text-zinc-600 select-none">$</span>
+        <span>{installCmd}</span>
+        <button
+          class="text-zinc-600 hover:text-accent transition-colors duration-150 text-2xl"
+          data-code={installCmd}
+          onclick="navigator.clipboard.writeText(this.dataset.code).then(()=>{this.textContent='✓';setTimeout(()=>{this.textContent='⎘'},1200)})"
+          title="Copy"
+        >⎘</button>
+      </div>
+
+      <!-- CTAs -->
+      <div class="flex items-center gap-3">
+        <a
+          href="https://www.npmjs.com/package/astro-reveal"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-display font-bold text-sm bg-accent text-zinc-950 px-5 py-3 rounded-lg hover:bg-white transition-colors duration-200"
+        >
+          npm →
+        </a>
+        <a
+          href="https://github.com/NicoPicotto/astro-reveal"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-display font-bold text-sm border border-zinc-700 text-zinc-300 px-5 py-3 rounded-lg hover:border-white hover:text-white transition-colors duration-200"
+        >
+          GitHub →
+        </a>
+      </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="mt-24 flex flex-col items-start gap-2" data-reveal="fade">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest">{scrollHint}</p>
+      <div class="w-px h-12 bg-gradient-to-b from-zinc-600 to-transparent ml-0.5"></div>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,104 @@
+---
+import Reveal from "astro-reveal/Reveal.astro";
+import CodeBlock from "./CodeBlock.astro";
+
+interface Props {
+  activeMode?: "scroll" | "observer";
+}
+const { activeMode } = Astro.props;
+---
+
+<section id="modes" class="py-section px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <Reveal animation="up" as="div" class="mb-20">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Modes</p>
+      <h2 class="font-display font-bold text-4xl sm:text-5xl text-white leading-tight">
+        Purist or Observer.<br />
+        <span class="text-zinc-500">You pick once, per build.</span>
+      </h2>
+      <p class="mt-4 text-zinc-400 max-w-lg">
+        The mode is a global config — one engine per site. You cannot mix them in the same build. Choose based on your tradeoffs.
+      </p>
+    </Reveal>
+
+    <!-- Comparison grid -->
+    <div class="grid sm:grid-cols-2 border border-zinc-800 rounded-xl divide-y divide-zinc-800 sm:divide-y-0 sm:divide-x mb-20">
+
+      <!-- Purist -->
+      <Reveal animation="left" as="div" class="bg-zinc-950 p-8 flex flex-col gap-5 rounded-t-xl sm:rounded-t-none sm:rounded-l-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-xl text-white">Purist <span class="text-accent text-sm">(default)</span></h3>
+          <div class="flex items-center gap-2">
+            {activeMode === "scroll" && (
+              <span class="text-xs font-mono text-accent border border-accent/30 bg-accent/5 rounded-full px-2.5 py-0.5">← you're here</span>
+            )}
+            <span class="text-xs font-mono text-zinc-600 border border-zinc-800 rounded-full px-2.5 py-0.5">mode: "scroll"</span>
+          </div>
+        </div>
+        <ul class="flex flex-col gap-2.5 text-sm text-zinc-400">
+          <li class="flex gap-2"><span class="text-accent mt-0.5">✓</span> Zero runtime JS — pure CSS</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">✓</span> Scrubs with scroll position (reverses on scroll-up)</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">✓</span> No hydration, no bundle impact</li>
+          <li class="flex gap-2"><span class="text-zinc-600 mt-0.5">—</span> Requires browser support for <code>animation-timeline</code></li>
+          <li class="flex gap-2"><span class="text-zinc-600 mt-0.5">—</span> No "play once and stay" behaviour</li>
+        </ul>
+        <CodeBlock code={`// astro.config.ts
+import reveal from "astro-reveal";
+
+integrations: [reveal()]
+// or explicitly:
+integrations: [reveal({ mode: "scroll" })]`} />
+      </Reveal>
+
+      <!-- Observer -->
+      <Reveal animation="right" as="div" class="bg-zinc-950 p-8 flex flex-col gap-5 rounded-b-xl sm:rounded-b-none sm:rounded-r-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-xl text-white">Observer</h3>
+          <div class="flex items-center gap-2">
+            {activeMode === "observer" && (
+              <span class="text-xs font-mono text-accent border border-accent/30 bg-accent/5 rounded-full px-2.5 py-0.5">← you're here</span>
+            )}
+            <span class="text-xs font-mono text-zinc-600 border border-zinc-800 rounded-full px-2.5 py-0.5">mode: "observer"</span>
+          </div>
+        </div>
+        <ul class="flex flex-col gap-2.5 text-sm text-zinc-400">
+          <li class="flex gap-2"><span class="text-accent mt-0.5">✓</span> ~0.6 KB gzipped runtime</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">✓</span> Plays once and stays — great for dashboards</li>
+          <li class="flex gap-2"><span class="text-accent mt-0.5">✓</span> Full browser support via IntersectionObserver</li>
+          <li class="flex gap-2"><span class="text-zinc-600 mt-0.5">—</span> Ships a tiny JS bundle</li>
+          <li class="flex gap-2"><span class="text-zinc-600 mt-0.5">—</span> Does not scrub with scroll</li>
+        </ul>
+        <CodeBlock code={`// astro.config.ts
+import reveal from "astro-reveal";
+
+integrations: [reveal({ mode: "observer" })]`} />
+        {activeMode !== "observer" && (
+          <a
+            href="/observer"
+            class="mt-auto self-start font-display font-bold text-sm border border-zinc-700 text-zinc-300 px-4 py-2.5 rounded-lg hover:border-white hover:text-white transition-colors duration-200"
+          >
+            Try it live →
+          </a>
+        )}
+      </Reveal>
+
+    </div>
+
+    <!-- Browser support note -->
+    <Reveal animation="up" as="div">
+      <div class="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6 flex flex-col sm:flex-row gap-4 items-start">
+        <span class="text-lg mt-0.5">ℹ</span>
+        <div>
+          <p class="font-display font-bold text-white text-sm mb-1">Browser support — purist mode</p>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Scroll-driven animations (<code>animation-timeline: scroll()</code>) are supported in Chrome 115+, Edge 115+, and Firefox 110+ (with flag). Safari 18+ added support.
+            Check <a href="https://caniuse.com/css-animation-timeline" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">caniuse.com/css-animation-timeline</a> for current data.
+            If you need broader support today, use observer mode.
+          </p>
+        </div>
+      </div>
+    </Reveal>
+
+  </div>
+</section>

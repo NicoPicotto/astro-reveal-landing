@@ -1,0 +1,60 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+   --reveal-duration: 0.7s;
+   --reveal-easing: cubic-bezier(0.22, 1, 0.36, 1);
+   --reveal-distance: 4rem;
+   /* Scroll-driven range: cuándo arranca y termina la animación en la pantalla.
+      entry 0% = el elemento apenas asoma. Subir el start retrasa el trigger. */
+   --reveal-range-start: 15%;
+   --reveal-range-end:   50%;
+   color-scheme: dark;
+}
+
+/* Override the range from @layer astro-reveal (unlayered always wins). */
+@media (prefers-reduced-motion: no-preference) {
+   @supports (animation-timeline: view()) {
+      [data-reveal] {
+         animation-range:
+            entry calc(var(--reveal-range-start) + var(--reveal-index) * 4%)
+            cover calc(var(--reveal-range-end)   + var(--reveal-index) * 4%);
+      }
+   }
+}
+
+body {
+   @apply bg-zinc-950 text-zinc-100 font-body antialiased;
+}
+
+/* Smooth scroll */
+html {
+   scroll-behavior: smooth;
+}
+
+/* Inline code */
+code {
+   @apply font-mono text-accent bg-zinc-900 px-1.5 py-0.5 rounded text-sm;
+}
+
+/* Selection */
+::selection {
+   background-color: #b9ff5730;
+   color: #b9ff57;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
+   *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+   }
+   html {
+      scroll-behavior: auto;
+   }
+}
