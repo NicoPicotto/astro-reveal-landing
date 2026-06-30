@@ -8,7 +8,7 @@ interface Props {
 const { activeMode } = Astro.props;
 ---
 
-<section id="modes" class="py-section px-6">
+<section id="modes" class="py-section px-6 overflow-x-hidden">
   <div class="max-w-6xl mx-auto">
 
     <Reveal animation="up" as="div" class="mb-20">
@@ -26,8 +26,8 @@ const { activeMode } = Astro.props;
     <div class="grid sm:grid-cols-2 border border-zinc-800 rounded-xl divide-y divide-zinc-800 sm:divide-y-0 sm:divide-x mb-20">
 
       <!-- Purist -->
-      <Reveal animation="left" as="div" class="bg-zinc-950 p-8 flex flex-col gap-5 rounded-t-xl sm:rounded-t-none sm:rounded-l-xl">
-        <div class="flex items-center justify-between">
+      <Reveal animation="left" as="div" class="bg-zinc-950 p-6 sm:p-8 flex flex-col gap-5 rounded-t-xl sm:rounded-t-none sm:rounded-l-xl min-w-0 overflow-hidden">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h3 class="font-display font-bold text-xl text-white">Purist <span class="text-accent text-sm">(default)</span></h3>
           <div class="flex items-center gap-2">
             {activeMode === "scroll" && (
@@ -52,8 +52,8 @@ integrations: [reveal({ mode: "scroll" })]`} />
       </Reveal>
 
       <!-- Observer -->
-      <Reveal animation="right" as="div" class="bg-zinc-950 p-8 flex flex-col gap-5 rounded-b-xl sm:rounded-b-none sm:rounded-r-xl">
-        <div class="flex items-center justify-between">
+      <Reveal animation="right" as="div" class="bg-zinc-950 p-6 sm:p-8 flex flex-col gap-5 rounded-b-xl sm:rounded-b-none sm:rounded-r-xl min-w-0 overflow-hidden">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h3 class="font-display font-bold text-xl text-white">Observer</h3>
           <div class="flex items-center gap-2">
             {activeMode === "observer" && (
