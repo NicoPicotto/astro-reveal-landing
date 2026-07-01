@@ -22,7 +22,7 @@ import Nav from "../components/Nav.astro";
           Try it live.
         </h1>
         <p class="mt-4 text-zinc-400 max-w-lg text-lg">
-          Pick an animation, adjust the CSS variables, hit Replay — then copy the generated snippet.
+          Pick an animation, adjust CSS variables and presets, hit Replay — then copy the generated snippet.
         </p>
       </div>
     </section>
@@ -50,10 +50,29 @@ import Nav from "../components/Nav.astro";
               </div>
             </div>
 
+            <!-- Distance preset -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-xs text-zinc-600 uppercase tracking-widest">Distance preset</p>
+                <button id="clear-dist-preset" class="text-xs text-zinc-700 hover:text-zinc-400 transition-colors hidden">clear</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                {['small','medium','large'].map(preset => (
+                  <button
+                    data-dist-preset-btn={preset}
+                    class="px-3 py-1.5 rounded text-sm font-mono border border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white transition-all duration-150"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              <p class="text-xs text-zinc-700 mt-1.5">up · down · left · right</p>
+            </div>
+
             <!-- Sliders -->
             <div class="flex flex-col gap-6">
 
-              <div class="slider-group" data-relevant-for="up down left right">
+              <div class="slider-group" data-slider-group="distance" data-relevant-for="up down left right">
                 <div class="flex justify-between items-baseline mb-2">
                   <label for="sl-distance" class="text-xs font-mono text-zinc-400">--reveal-distance</label>
                   <span data-slider-value="distance" class="text-xs text-accent font-mono tabular-nums w-12 text-right">1.5rem</span>
@@ -92,7 +111,7 @@ import Nav from "../components/Nav.astro";
                 <p class="text-xs text-zinc-700 mt-1.5">blur</p>
               </div>
 
-              <div class="slider-group">
+              <div class="slider-group" data-slider-group="duration">
                 <div class="flex justify-between items-baseline mb-2">
                   <label for="sl-duration" class="text-xs font-mono text-zinc-400">--reveal-duration</label>
                   <span data-slider-value="duration" class="text-xs text-accent font-mono tabular-nums w-14 text-right">700ms</span>
@@ -118,10 +137,46 @@ import Nav from "../components/Nav.astro";
               </div>
 
             </div>
+
+            <!-- Easing + speed presets -->
+            <div class="border-t border-zinc-800 pt-6 flex flex-col gap-5">
+              <div>
+                <p class="text-xs text-zinc-600 uppercase tracking-widest mb-1">Easing &amp; speed</p>
+                <p class="text-xs text-zinc-700 leading-relaxed">Visual here. On the live site, requires observer or auto mode.</p>
+              </div>
+
+              <div>
+                <label for="sel-easing" class="text-xs font-mono text-zinc-400 block mb-2">easing</label>
+                <select id="sel-easing" data-preset-select="easing"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm font-mono text-zinc-300 focus:outline-none focus:border-zinc-500 transition-colors"
+                >
+                  <option value="">— none —</option>
+                  <option value="smooth">smooth</option>
+                  <option value="bounce">bounce</option>
+                  <option value="elastic">elastic</option>
+                  <option value="sharp">sharp</option>
+                  <option value="soft">soft</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="sel-speed" class="text-xs font-mono text-zinc-400 block mb-2">speed</label>
+                <select id="sel-speed" data-preset-select="speed"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm font-mono text-zinc-300 focus:outline-none focus:border-zinc-500 transition-colors"
+                >
+                  <option value="">— none —</option>
+                  <option value="instant">instant</option>
+                  <option value="fast">fast</option>
+                  <option value="normal">normal</option>
+                  <option value="slow">slow</option>
+                </select>
+              </div>
+            </div>
+
           </div>
 
           <!-- ── Preview + Snippet ──────────────────────────────── -->
-          <div class="flex flex-col gap-8">
+          <div class="flex flex-col gap-8 lg:sticky lg:top-20 lg:self-start">
 
             <!-- Preview -->
             <div>
@@ -292,6 +347,19 @@ import Nav from "../components/Nav.astro";
     background-color: rgb(185 255 87 / 0.08);
   }
 
+  /* ── Active distance preset button ───────────── */
+  [data-dist-preset-btn].pg-active {
+    border-color: #b9ff57;
+    color: #b9ff57;
+    background-color: rgb(185 255 87 / 0.08);
+  }
+
+  /* ── Slider dimmed by an active preset ────────── */
+  .pg-preset-inactive {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
   /* ── Active syntax toggle ─────────────────────── */
   [data-syntax-btn].pg-syn-active {
     background-color: #27272a;
@@ -315,17 +383,23 @@ import Nav from "../components/Nav.astro";
   const state = {
     animation: 'up',
     syntax: 'attr' as 'attr' | 'component',
+    distancePreset: '' as '' | 'small' | 'medium' | 'large',
+    easing: '' as '' | 'smooth' | 'bounce' | 'elastic' | 'sharp' | 'soft',
+    speed: '' as '' | 'instant' | 'fast' | 'normal' | 'slow',
     ...structuredClone(DEFAULTS) as typeof DEFAULTS & Record<string, number>,
   };
 
   // ─── DOM refs ────────────────────────────────────────────────────
-  const preview     = document.getElementById('playground-preview')!;
-  const snippetEl   = document.getElementById('playground-snippet')!;
-  const copyBtn     = document.getElementById('copy-snippet-btn')!;
-  const replayBtn   = document.getElementById('replay-btn')!;
-  const animBtns    = document.querySelectorAll<HTMLButtonElement>('[data-anim-btn]');
-  const sliders     = document.querySelectorAll<HTMLInputElement>('[data-slider]');
-  const syntaxBtns  = document.querySelectorAll<HTMLButtonElement>('[data-syntax-btn]');
+  const preview        = document.getElementById('playground-preview')!;
+  const snippetEl      = document.getElementById('playground-snippet')!;
+  const copyBtn        = document.getElementById('copy-snippet-btn')!;
+  const replayBtn      = document.getElementById('replay-btn')!;
+  const animBtns       = document.querySelectorAll<HTMLButtonElement>('[data-anim-btn]');
+  const sliders        = document.querySelectorAll<HTMLInputElement>('[data-slider]');
+  const syntaxBtns     = document.querySelectorAll<HTMLButtonElement>('[data-syntax-btn]');
+  const distPresetBtns = document.querySelectorAll<HTMLButtonElement>('[data-dist-preset-btn]');
+  const clearDistBtn   = document.getElementById('clear-dist-preset')!;
+  const presetSelects  = document.querySelectorAll<HTMLSelectElement>('[data-preset-select]');
 
   // ─── Helpers ─────────────────────────────────────────────────────
   function sliderPct(slider: HTMLInputElement): string {
@@ -343,25 +417,50 @@ import Nav from "../components/Nav.astro";
     return String(val); // scale
   }
 
-  function cssValue(key: SliderKey, val: number): string {
-    if (key === 'distance') return `${val}rem`;
-    if (key === 'blur')     return `${val}px`;
-    if (key === 'duration') return `${val}ms`;
-    if (key === 'stagger')  return `${val}ms`;
-    return String(val);
+  // ─── Dim sliders when their preset counterpart is active ─────────
+  function updateSliderState() {
+    const distGroup = document.querySelector<HTMLElement>('[data-slider-group="distance"]');
+    const durGroup  = document.querySelector<HTMLElement>('[data-slider-group="duration"]');
+    distGroup?.classList.toggle('pg-preset-inactive', !!state.distancePreset);
+    durGroup?.classList.toggle('pg-preset-inactive',  !!state.speed);
   }
 
-  // ─── Apply CSS vars directly on each card ────────────────────────
-  // astro-reveal sets defaults on [data-reveal] itself (not inherited),
-  // so we must setProperty on each element — not on the parent container.
-  // --reveal-index is intentionally skipped: it's already per-card in HTML.
+  // ─── Apply CSS vars and preset attributes to each card ───────────
+  // --reveal-index is left as-is: it's already per-card in HTML.
   function applyVars() {
     preview.querySelectorAll<HTMLElement>('[data-reveal]').forEach(el => {
-      el.style.setProperty('--reveal-distance', `${state.distance}rem`);
-      el.style.setProperty('--reveal-scale',    String(state.scale));
-      el.style.setProperty('--reveal-blur',     `${state.blur}px`);
-      el.style.setProperty('--reveal-duration', `${state.duration}ms`);
-      el.style.setProperty('--reveal-stagger',  `${state.stagger}ms`);
+      // When distancePreset is active, let the library's CSS handle --reveal-distance
+      if (!state.distancePreset) {
+        el.style.setProperty('--reveal-distance', `${state.distance}rem`);
+      } else {
+        el.style.removeProperty('--reveal-distance');
+      }
+      el.style.setProperty('--reveal-scale',   String(state.scale));
+      el.style.setProperty('--reveal-blur',    `${state.blur}px`);
+      // When speed preset is active, let the library's CSS handle --reveal-duration
+      if (!state.speed) {
+        el.style.setProperty('--reveal-duration', `${state.duration}ms`);
+      } else {
+        el.style.removeProperty('--reveal-duration');
+      }
+      el.style.setProperty('--reveal-stagger', `${state.stagger}ms`);
+
+      // Preset attributes
+      if (state.distancePreset) {
+        el.setAttribute('data-distance-preset', state.distancePreset);
+      } else {
+        el.removeAttribute('data-distance-preset');
+      }
+      if (state.easing) {
+        el.setAttribute('data-easing', state.easing);
+      } else {
+        el.removeAttribute('data-easing');
+      }
+      if (state.speed) {
+        el.setAttribute('data-speed', state.speed);
+      } else {
+        el.removeAttribute('data-speed');
+      }
     });
   }
 
@@ -387,37 +486,51 @@ import Nav from "../components/Nav.astro";
 
   function buildAttrSnippet(): string {
     const anim = state.animation;
+    const attrs: string[] = [];
     const vars: string[] = [];
 
-    if (directional.has(anim) && state.distance !== DEFAULTS.distance)
+    if (state.distancePreset) {
+      attrs.push(`data-distance-preset="${state.distancePreset}"`);
+    } else if (directional.has(anim) && state.distance !== DEFAULTS.distance) {
       vars.push(`--reveal-distance: ${state.distance}rem`);
+    }
     if (anim === 'scale' && state.scale !== DEFAULTS.scale)
       vars.push(`--reveal-scale: ${state.scale}`);
     if (anim === 'blur' && state.blur !== DEFAULTS.blur)
       vars.push(`--reveal-blur: ${state.blur}px`);
-    if (state.duration !== DEFAULTS.duration)
+    if (state.speed) {
+      attrs.push(`data-speed="${state.speed}"`);
+    } else if (state.duration !== DEFAULTS.duration) {
       vars.push(`--reveal-duration: ${state.duration}ms`);
+    }
+    if (state.easing)
+      attrs.push(`data-easing="${state.easing}"`);
     if (state.stagger !== DEFAULTS.stagger)
       vars.push(`--reveal-stagger: ${state.stagger}ms`);
 
-    const styleAttr = vars.length
-      ? `\n  style="${vars.join('; ')}"`
-      : '';
+    const attrsStr  = attrs.length ? '\n  ' + attrs.join('\n  ') : '';
+    const styleAttr = vars.length  ? `\n  style="${vars.join('; ')}"` : '';
 
-    return `<div data-reveal="${anim}"${styleAttr}>\n  <!-- your content -->\n</div>`;
+    return `<div data-reveal="${anim}"${attrsStr}${styleAttr}>\n  <!-- your content -->\n</div>`;
   }
 
   function buildComponentSnippet(): string {
     const anim = state.animation;
     const props: string[] = [`animation="${anim}"`];
-
-    // <Reveal> has distance and duration props; scale/blur need inline style
     const inlineVars: string[] = [];
 
-    if (directional.has(anim) && state.distance !== DEFAULTS.distance)
+    if (state.distancePreset) {
+      props.push(`distancePreset="${state.distancePreset}"`);
+    } else if (directional.has(anim) && state.distance !== DEFAULTS.distance) {
       props.push(`distance="${state.distance}rem"`);
-    if (state.duration !== DEFAULTS.duration)
+    }
+    if (state.speed) {
+      props.push(`speed="${state.speed}"`);
+    } else if (state.duration !== DEFAULTS.duration) {
       props.push(`duration="${state.duration}ms"`);
+    }
+    if (state.easing)
+      props.push(`easing="${state.easing}"`);
     if (state.stagger !== DEFAULTS.stagger)
       inlineVars.push(`--reveal-stagger: ${state.stagger}ms`);
     if (anim === 'scale' && state.scale !== DEFAULTS.scale)
@@ -426,9 +539,7 @@ import Nav from "../components/Nav.astro";
       inlineVars.push(`--reveal-blur: ${state.blur}px`);
 
     const propsStr = props.join('\n  ');
-    const styleStr = inlineVars.length
-      ? `\n  style="${inlineVars.join('; ')}"`
-      : '';
+    const styleStr = inlineVars.length ? `\n  style="${inlineVars.join('; ')}"` : '';
 
     return `<Reveal\n  ${propsStr}${styleStr}\n>\n  <!-- your content -->\n</Reveal>`;
   }
@@ -455,12 +566,55 @@ import Nav from "../components/Nav.astro";
     });
   });
 
+  // ─── Wire: distance preset buttons ───────────────────────────────
+  distPresetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.distPresetBtn! as typeof state.distancePreset;
+      if (state.distancePreset === preset) {
+        state.distancePreset = '';
+        btn.classList.remove('pg-active');
+        clearDistBtn.classList.add('hidden');
+      } else {
+        state.distancePreset = preset;
+        distPresetBtns.forEach(b => b.classList.remove('pg-active'));
+        btn.classList.add('pg-active');
+        clearDistBtn.classList.remove('hidden');
+      }
+      updateSliderState();
+      applyVars();
+      replay();
+      updateSnippet();
+    });
+  });
+
+  clearDistBtn.addEventListener('click', () => {
+    state.distancePreset = '';
+    distPresetBtns.forEach(b => b.classList.remove('pg-active'));
+    clearDistBtn.classList.add('hidden');
+    updateSliderState();
+    applyVars();
+    replay();
+    updateSnippet();
+  });
+
+  // ─── Wire: easing / speed preset selects ────────────────────────
+  presetSelects.forEach(sel => {
+    sel.addEventListener('change', () => {
+      const key = sel.dataset.presetSelect as 'easing' | 'speed';
+      (state as any)[key] = sel.value;
+      if (key === 'speed') updateSliderState();
+      applyVars();   // sets data-easing / data-speed attrs first
+      replay();      // then replays so the new curve / duration is visible
+      updateSnippet();
+    });
+  });
+
   // ─── Wire: sliders ───────────────────────────────────────────────
   sliders.forEach(slider => {
     const key = slider.dataset.slider as SliderKey;
 
     slider.addEventListener('input', () => {
-      state[key] = parseFloat(slider.value);
+      (state as Record<SliderKey, number>)[key] = parseFloat(slider.value);
       // Update display value
       const display = document.querySelector(`[data-slider-value="${key}"]`);
       if (display) display.textContent = displayValue(key, state[key]);
