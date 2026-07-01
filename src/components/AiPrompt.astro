@@ -18,9 +18,13 @@ Steps:
    - Component: import Reveal from "astro-reveal/Reveal.astro";
        <Reveal animation="up">…</Reveal>
        Props: animation ("up"|"down"|"left"|"right"|"fade"|"scale"|"blur"),
-       distance, index (for stagger), duration, as (tag to render).
+       distance, duration, index (for stagger), as (tag to render),
+       distancePreset ("small"|"medium"|"large"),
+       easing ("smooth"|"bounce"|"elastic"|"sharp"|"soft") — observer/auto only,
+       speed ("instant"|"fast"|"normal"|"slow") — observer/auto only.
    - Raw attribute (works on any HTML, whether it comes from React/Vue/Svelte or plain):
        <div data-reveal="fade">…</div>
+       Attribute equivalents: data-distance-preset, data-easing, data-speed.
 
 Rules and best practices:
 - Animate sections/blocks (hero, cards, features), NOT every paragraph of dense text.
@@ -28,15 +32,16 @@ Rules and best practices:
   "up" starts below and rises into place.
 - For staggering a list, pass an incrementing index:
   items.map((x, i) => <Reveal index={i}>…</Reveal>).
-- Fine-tune per element with CSS vars in style: --reveal-distance, --reveal-scale,
+- Fine-tune with CSS custom properties: --reveal-distance, --reveal-scale,
   --reveal-blur, --reveal-duration, --reveal-easing, --reveal-index, --reveal-stagger.
+- CSS vars can be set on any ancestor and [data-reveal] children will inherit them.
+  Precedence order: inline style > preset attribute > inherited > default.
+  Example: <section style="--reveal-distance: 3rem"> — all reveals inside inherit it.
+- easing and speed presets only work in "observer" or "auto" mode. They have no
+  effect in the default "scroll" (purist) mode.
 - The "scroll" mode is scrubbed: the animation reverses as you scroll back up. If you
   want "appear once and stay", use reveal({ mode: "observer" }).
 - Accessibility (prefers-reduced-motion) is already handled by the library.
-- CSS vars must be set on the SAME element that has data-reveal (or via the matching
-  <Reveal> prop) — not on a parent/wrapper. astro-reveal declares its defaults directly
-  on every [data-reveal] element, so a value set on an ancestor is shadowed by the
-  element's own value and has no effect.
 
 Do not re-implement animations by hand: use the package's API.`;
 ---

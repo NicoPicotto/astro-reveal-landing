@@ -3,7 +3,7 @@ import Reveal from "astro-reveal/Reveal.astro";
 import CodeBlock from "./CodeBlock.astro";
 
 const cssVars = [
-  { name: "--reveal-distance", default: "2rem", description: "Travel distance for directional animations (up/down/left/right)" },
+  { name: "--reveal-distance", default: "1.5rem", description: "Travel distance for directional animations (up/down/left/right)" },
   { name: "--reveal-scale", default: "0.9", description: "Starting scale for the scale animation" },
   { name: "--reveal-blur", default: "8px", description: "Starting blur amount for the blur animation" },
   { name: "--reveal-duration", default: "0.7s", description: "Animation duration (observer mode only)" },
@@ -22,7 +22,8 @@ const cssVars = [
         Tune with CSS vars.
       </h2>
       <p class="mt-4 text-zinc-400 max-w-lg">
-        Override on <code>:root</code> for global changes, or inline on individual elements. No JS required.
+        CSS vars, presets, and ancestor theming — all without JS.
+        Precedence: <code class="text-accent">inline &gt; preset &gt; inherited &gt; default</code>.
       </p>
     </Reveal>
 
@@ -50,7 +51,63 @@ const cssVars = [
       </div>
     </Reveal>
 
-    <!-- Usage snippet -->
+    <!-- Presets -->
+    <Reveal animation="up" as="div" class="mb-16">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Presets</p>
+      <p class="text-sm text-zinc-400 max-w-lg mb-6 leading-relaxed">
+        Shorthand props for common values — less typing, same result.
+      </p>
+
+      <!-- distancePreset -->
+      <div class="mb-6">
+        <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">distancePreset — all modes</p>
+        <CodeBlock code={`<!-- attribute syntax -->
+<div data-reveal="up" data-distance-preset="large">…</div>
+
+<!-- component syntax -->
+<Reveal animation="up" distancePreset="large">…</Reveal>
+
+<!-- values: "small" | "medium" | "large" -->`} />
+      </div>
+
+      <!-- easing + speed observer-only -->
+      <div class="bg-zinc-900/50 border border-zinc-800 rounded-xl p-5 flex flex-col sm:flex-row gap-4 items-start">
+        <span class="text-zinc-500 text-base mt-0.5 font-mono shrink-0">obs</span>
+        <div class="flex-1 min-w-0 flex flex-col gap-5">
+          <p class="font-display font-bold text-white text-sm">observer / auto mode only on live sites</p>
+          <div>
+            <p class="text-xs font-mono text-zinc-500 mb-2">easing — "smooth" | "bounce" | "elastic" | "sharp" | "soft"</p>
+            <CodeBlock code={`<div data-reveal="up" data-easing="bounce">…</div>
+<Reveal animation="up" easing="bounce">…</Reveal>`} />
+          </div>
+          <div>
+            <p class="text-xs font-mono text-zinc-500 mb-2">speed — "instant" | "fast" | "normal" | "slow"</p>
+            <CodeBlock code={`<div data-reveal="up" data-speed="slow">…</div>
+<Reveal animation="up" speed="slow">…</Reveal>`} />
+          </div>
+        </div>
+      </div>
+    </Reveal>
+
+    <!-- Theming / inheritance -->
+    <Reveal animation="up" as="div" class="mb-16">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Theming & inheritance</p>
+      <p class="text-sm text-zinc-400 max-w-lg mb-6 leading-relaxed">
+        Set <code>--reveal-*</code> on any ancestor — all <code>[data-reveal]</code> children inherit them.
+        Inline or preset values on the element itself always win.
+      </p>
+      <CodeBlock code={`<section style="--reveal-distance: 3rem; --reveal-stagger: 120ms">
+  <!-- every [data-reveal] inside inherits these -->
+  <div data-reveal="up">Card A</div>
+  <div data-reveal="up">Card B</div>
+  <div data-reveal="up" style="--reveal-distance: 1rem">
+    <!-- inline wins: this one travels only 1rem -->
+    Card C
+  </div>
+</section>`} />
+    </Reveal>
+
+    <!-- Global override -->
     <Reveal animation="up" as="div" class="mb-16">
       <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Global override</p>
       <CodeBlock code={`:root {
@@ -60,7 +117,7 @@ const cssVars = [
 }`} />
     </Reveal>
 
-    <!-- Live tweakable demo -->
+    <!-- Inline override -->
     <Reveal animation="up" as="div">
       <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">Inline override</p>
       <CodeBlock code={`<div data-reveal="up" style="--reveal-distance: 4rem; --reveal-stagger: 120ms">

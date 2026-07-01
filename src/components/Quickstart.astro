@@ -40,6 +40,16 @@ import Reveal from "astro-reveal/Reveal.astro";
 
 <Reveal animation="left" index={1}>
   <p>This slides in from the right, staggered.</p>
+</Reveal>
+
+{/* distancePreset: "small" | "medium" | "large" — all modes */}
+<Reveal animation="up" distancePreset="large">
+  <div>Enters with a generous sweep.</div>
+</Reveal>
+
+{/* easing / speed props are observer/auto only */}
+<Reveal animation="up" easing="bounce" speed="slow">
+  <div>Bounces in slowly — observer mode.</div>
 </Reveal>`,
       },
     ],
